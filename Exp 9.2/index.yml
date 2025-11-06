@@ -1,0 +1,43 @@
+name: React CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main     # Trigger pipeline on push to main branch
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"       # You can change to match your project
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # Step 4: Run tests
+      - name: Run Tests
+        run: npm test -- --watchAll=false
+
+      # Step 5: Build project
+      - name: Build React App
+        run: npm run build
+
+      # ✅ Step 6: Upload build folder as artifact (optional)
+      - name: Upload Production Build Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: build/
